@@ -402,6 +402,10 @@ async function main(): Promise<void> {
 					const session = transports.get(sessionId)!;
 					session.lastAccess = Date.now();
 					transport = session.transport;
+				} else if (sessionId) {
+					// Sessions are lost on restart. A 404 tells the client to start a new one.
+					res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+					return;
 				} else {
 					transport = new StreamableHTTPServerTransport({
 						sessionIdGenerator: () => crypto.randomUUID(),
