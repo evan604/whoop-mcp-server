@@ -91,7 +91,8 @@ export interface WhoopWorkout {
 	start: string;
 	end: string;
 	timezone_offset: string;
-	sport_id: number;
+	sport_id?: number;
+	sport_name?: string;
 	score_state: 'SCORED' | 'PENDING_SCORE' | 'UNSCORABLE';
 	score?: {
 		strain: number;
@@ -99,7 +100,7 @@ export interface WhoopWorkout {
 		max_heart_rate: number;
 		kilojoule: number;
 		percent_recorded: number;
-		zone_duration: {
+		zone_durations?: {
 			zone_zero_milli: number;
 			zone_one_milli: number;
 			zone_two_milli: number;
@@ -169,6 +170,7 @@ export interface DbWorkout {
 	id: string;
 	user_id: number;
 	sport_id: number;
+	sport_name: string | null;
 	start_time: string;
 	end_time: string;
 	score_state: string;

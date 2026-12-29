@@ -279,6 +279,26 @@ function createMcpServer(): Server {
 
 					response += `\n## Averages\n- **Daily Strain**: ${avgStrain.toFixed(1)}\n- **Daily Calories**: ${Math.round(avgCalories)} kcal\n`;
 
+					const rangeStart = new Date(Date.now() - days * 86_400_000).toISOString();
+					const workouts = db.getWorkoutsByDateRange(rangeStart, new Date().toISOString());
+					response += '\n\n## Workouts\n';
+					if (workouts.length === 0) {
+						response += 'No workouts recorded for this period.\n';
+					} else {
+						response += '| Date | Activity | Duration | Strain | Avg HR | Max HR | Zone 2 | Zones 3-5 |\n|---|---|---|---|---|---|---|---|\n';
+						for (const w of workouts) {
+							const date = new Date(w.start_time).toLocaleDateString('en-US', {
+								weekday: 'short', month: 'short', day: 'numeric', timeZone: process.env.TIMEZONE ?? 'America/New_York',
+							});
+							const mins = Math.round((Date.parse(w.end_time) - Date.parse(w.start_time)) / 60_000);
+							const toMin = (ms: number | null) => (ms === null ? 'N/A' : `${Math.round(ms / 60_000)} min`);
+							const hard = w.zone_three_milli === null
+								? null
+								: w.zone_three_milli + (w.zone_four_milli ?? 0) + (w.zone_five_milli ?? 0);
+							response += `| ${date} | ${w.sport_name ?? `sport ${w.sport_id}`} | ${mins} min | ${w.strain?.toFixed(1) ?? 'N/A'} | ${w.avg_hr ?? 'N/A'} | ${w.max_hr ?? 'N/A'} | ${toMin(w.zone_two_milli)} | ${toMin(hard)} |\n`;
+						}
+					}
+
 					return { content: [{ type: 'text', text: response }] };
 				}
 
